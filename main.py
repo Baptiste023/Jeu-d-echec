@@ -2,7 +2,7 @@ import pygame
 from Plateau import damier,init_plateau, dessiner_piece,notation_coup
 from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP
 from Assets import charger_assets
-from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel
+from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel, repetition
 
 pygame.init()
 screen = pygame.display.set_mode((TAILLE_TABLEAU*TAILLE_CELLUE+TAILLE_TABLEAU_NOTATION_COUP, TAILLE_TABLEAU*TAILLE_CELLUE))
@@ -38,29 +38,37 @@ CASE_ROOK = {(7, 4): "roi_blanc", (7, 0): "tour_blanc_gauche", (7, 7): "tour_bla
 
 police=pygame.font.SysFont("Arial",20)
 
+Tour="blanc"
 defilement=0
 decompte_50_coup=0
 historique=[]
 notation=[]
+position={}
+position[repetition(plateau, Tour)] = 1
 cible_en_passant = None
 fin_de_partie = None
 conetnu_case_cliquer=None
 case_clique=None
 case_promotion=None
 running = True
-Tour="blanc"
+
 damier(screen)
 dessiner_piece(plateau,screen,assets)
 pygame.display.flip()
 
-def fin_de_tour(plateau,historique,Tour,decompte_50_coup):
+def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
     fin_de_partie = None
+
+
 
     if Tour == "blanc":
         Tour = "noir"
     else:
         Tour = "blanc"
 
+    cle_position = repetition(plateau, Tour)
+    position[cle_position] = position.get(cle_position, 0) + 1
+    print("occurrences :", position[cle_position])
 
     #print("nb coup :",decompte_50_coup)
     if liste_materiel(plateau):
@@ -79,6 +87,9 @@ def fin_de_tour(plateau,historique,Tour,decompte_50_coup):
     elif decompte_50_coup>=100:
         fin_de_partie=True
         print("règle des 50 coups")
+    elif position[cle_position]==3:
+        fin_de_partie = True
+        print("répétion de la même position 3 fois")
     dernier_coup=notation_coup(historique[-1]) + suffixe_coup(plateau, Tour)
     notation.append(dernier_coup)
     conetnu_case_cliquer, case_clique, contenu_case_arriver, case_arriver, type_coup, promotion=historique[-1]
@@ -187,7 +198,7 @@ while running:
                             #print(historique)# historique complet de la partie
                             #print(historique[-1])# dernier coup de l'historique
                             if not promotion:
-                                Tour, fin_de_partie,dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup)
+                                Tour, fin_de_partie,dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup,position)
                             #print("blanc : ",a_un_coup_legal(plateau, "blanc")) # test si coup légal dispo pour blanc
                             #print("noir : ",a_un_coup_legal(plateau, "noir")) # test si coup légal dispo pour noir
                             #print("le roi blanc est en echec :",roi_en_echec(plateau, "blanc")) # test si le roi blanc est en échec
@@ -203,7 +214,7 @@ while running:
                 if piece_promotion is not None:
                     plateau[ligne][colonne] = piece_promotion + "_" + couleur_promotion
                     historique[-1]=(*historique[-1][:5], plateau[ligne][colonne])
-                    Tour, fin_de_partie, dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup)
+                    Tour, fin_de_partie,dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup,position)
                     case_promotion = None
 
 
