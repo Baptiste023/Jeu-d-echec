@@ -1,0 +1,238 @@
+import pygame
+from Plateau import damier,init_plateau, dessiner_piece,notation_coup
+from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP
+from Assets import charger_assets
+from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel
+
+pygame.init()
+screen = pygame.display.set_mode((TAILLE_TABLEAU*TAILLE_CELLUE+TAILLE_TABLEAU_NOTATION_COUP, TAILLE_TABLEAU*TAILLE_CELLUE))
+pygame.display.set_caption('Jeu d échecs')
+assets=charger_assets()
+plateau=init_plateau()
+
+#print(plateau)
+#print(regle_capture_et_case_vide(plateau,(7,0),(6,0))) # test capture de piece de meme couleur
+#print(regle_capture_et_case_vide(plateau,(4,4),(3,3))) # test si la case vide
+#print(regle_capture_et_case_vide(plateau,(6,0),(4,0))) # test si  deplacement valide
+#print(notation_case((0,0)))# test de la fonction de conversion des coo des cases en notation officiel des case
+#print(notation_case((7,7)))
+#print(notation_coup(("cavalier_blanc", (7, 6), None, (5, 5), None, None)))# test de natation officel des coup
+#print(notation_coup(("pion_blanc", (6, 4), None, (4, 4), None, None)))
+#print(notation_coup(("pion_blanc", (4, 4), "pion_noir", (3, 3), None, None)))# test notation prise
+#print(notation_coup(("pion_blanc", (3, 4), None, (2, 3), "en_passant", None)))# test notation prise en passant
+#print(notation_coup(("roi_blanc", (7, 4), None, (7, 6), "petit", None)))# test notation petit roque
+#print(notation_coup(("roi_blanc", (7, 4), None, (7, 2), "grand", None)))# test notation grand roque
+#print(notation_coup(("pion_blanc", (1, 4), None, (0, 4), None, "dame_blanc")))# test notation promation dame
+#print(notation_coup(("pion_blanc", (1, 4), "tour_noir", (0, 3), None, "dame_blanc")))# # test notation promation dame avec prise
+print(liste_materiel(init_plateau()))# test
+
+
+TOUCHE_promotion={pygame.K_d:"dame",pygame.K_t:"tour",pygame.K_c:"cavalier",pygame.K_f:"fou"}
+
+
+deplace = {"roi_blanc": False, "roi_noir": False,
+           "tour_blanc_gauche": False, "tour_blanc_droite": False,
+           "tour_noir_gauche": False, "tour_noir_droite": False}
+CASE_ROOK = {(7, 4): "roi_blanc", (7, 0): "tour_blanc_gauche", (7, 7): "tour_blanc_droite",
+             (0, 4): "roi_noir", (0, 0): "tour_noir_gauche", (0, 7): "tour_noir_droite"}
+
+police=pygame.font.SysFont("Arial",20)
+
+defilement=0
+decompte_50_coup=0
+historique=[]
+notation=[]
+cible_en_passant = None
+fin_de_partie = None
+conetnu_case_cliquer=None
+case_clique=None
+case_promotion=None
+running = True
+Tour="blanc"
+damier(screen)
+dessiner_piece(plateau,screen,assets)
+pygame.display.flip()
+
+def fin_de_tour(plateau,historique,Tour,decompte_50_coup):
+    fin_de_partie = None
+
+    if Tour == "blanc":
+        Tour = "noir"
+    else:
+        Tour = "blanc"
+
+
+    #print("nb coup :",decompte_50_coup)
+    if liste_materiel(plateau):
+        fin_de_partie=True
+        print("matériel insufissant")
+
+
+
+    elif not a_un_coup_legal(plateau, Tour):
+        if roi_en_echec(plateau, Tour):
+            # print("echec et mat")
+            fin_de_partie = True
+        else:
+            print("pat")
+            fin_de_partie = True
+    elif decompte_50_coup>=100:
+        fin_de_partie=True
+        print("règle des 50 coups")
+    dernier_coup=notation_coup(historique[-1]) + suffixe_coup(plateau, Tour)
+    notation.append(dernier_coup)
+    conetnu_case_cliquer, case_clique, contenu_case_arriver, case_arriver, type_coup, promotion=historique[-1]
+    print(dernier_coup)
+    print(notation)
+    if conetnu_case_cliquer.split("_")[0]=="pion" or contenu_case_arriver!= None:
+        decompte_50_coup=0
+    else:
+        decompte_50_coup+=1
+
+    return Tour, fin_de_partie, dernier_coup, decompte_50_coup
+
+
+
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.MOUSEWHEEL:
+            defilement += event.y
+            ligne_jouer=(len(notation)+1)//2
+            ligne_cacher=ligne_jouer-NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP
+            defilement=max(0,min(defilement,ligne_cacher))
+            print(defilement)
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            x,y=event.pos
+            if x >= TAILLE_CELLUE * TAILLE_TABLEAU:
+                continue
+            collone=x//TAILLE_CELLUE
+            ligne=y//TAILLE_CELLUE
+            if case_promotion==None:
+                if fin_de_partie==None:
+                    if case_clique==None:
+                        if not plateau[ligne][collone]==None  and plateau[ligne][collone].split("_")[1] == Tour:
+                            case_clique = (ligne, collone)
+                            conetnu_case_cliquer=plateau[ligne][collone]
+                            print("contenu : ", conetnu_case_cliquer) # test quelle piece est dans la case cliquer
+                            print("case depart : ", case_clique) # test case de départ de la piece
+
+                    else:
+                        case_arriver=(ligne, collone)
+                        contenu_case_arriver=plateau[case_arriver[0]][case_arriver[1]]
+                        print("case arriver : ", case_arriver) # test case d'arrivé de la piece
+
+                        type_piece = plateau[case_clique[0]][case_clique[1]].split("_")[0]
+                        regle_piece = REGLES.get(type_piece)
+
+                        roque = None
+                        if type_piece == "roi" and case_clique[1] == 4 and case_arriver[0] == case_clique[0] and case_arriver[1] in (2, 6):
+                            cote = "petit" if case_arriver[1] == 6 else "grand"
+                            if regle_roque_complet(plateau, Tour, cote, deplace):
+                                roque = cote
+
+                        direction = -1 if Tour == "blanc" else 1
+                        en_passant = (type_piece == "pion" and case_arriver == cible_en_passant
+                                      and case_arriver[0] - case_clique[0] == direction
+                                      and abs(case_arriver[1] - case_clique[1]) == 1
+                                      and not coup_roi_en_echec(plateau, Tour, case_clique, case_arriver))
+
+
+                        coup_normal = (regle_capture_et_case_vide(plateau, case_clique, case_arriver) and regle_piece is not None and regle_piece(plateau, case_clique, case_arriver) and not coup_roi_en_echec(plateau, Tour, case_clique, case_arriver))
+
+                        if coup_normal or roque is not None or en_passant:
+
+                            if case_clique in CASE_ROOK:
+                                deplace[CASE_ROOK[case_clique]] = True
+                            if case_arriver in CASE_ROOK:
+                                deplace[CASE_ROOK[case_arriver]] = True
+
+                            promotion = regle_promotion(plateau, case_clique, case_arriver)
+                            if promotion:
+                                print("La promotion est activé : ",promotion) # test detection pion sur case de promotion
+                                case_promotion=case_arriver
+                                print("case promotion : ", case_promotion) # test case promotion
+                            plateau[ligne][collone] = plateau[case_clique[0]][case_clique[1]]
+                            plateau[case_clique[0]][case_clique[1]] = None
+
+
+                            if roque is not None:
+                                l = case_arriver[0]
+                                if roque == "petit":
+                                    plateau[l][5] = plateau[l][7]
+                                    plateau[l][7] = None
+                                else:
+                                    plateau[l][3] = plateau[l][0]
+                                    plateau[l][0] = None
+
+
+                            if en_passant:
+                                plateau[case_clique[0]][collone] = None
+
+
+                            cible_en_passant = None
+                            if type_piece == "pion" and abs(case_arriver[0] - case_clique[0]) == 2:
+                                cible_en_passant = ((case_arriver[0] + case_clique[0]) // 2, collone)
+
+
+                            if roque is not None:
+                                type_coup = roque
+                            elif en_passant:
+                                type_coup = "en_passant"
+                            else:
+                                type_coup = None
+                            # historique.append(("piece deplacer : ",conetnu_case_cliquer,"case de depart : ",case_clique,"piece presente dans la case d'arriver : ",contenu_case_arriver,"case d'arriver",case_arriver))
+                            historique.append((conetnu_case_cliquer, case_clique, contenu_case_arriver, case_arriver, type_coup,None))
+                            #print(historique)# historique complet de la partie
+                            #print(historique[-1])# dernier coup de l'historique
+                            if not promotion:
+                                Tour, fin_de_partie,dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup)
+                            #print("blanc : ",a_un_coup_legal(plateau, "blanc")) # test si coup légal dispo pour blanc
+                            #print("noir : ",a_un_coup_legal(plateau, "noir")) # test si coup légal dispo pour noir
+                            #print("le roi blanc est en echec :",roi_en_echec(plateau, "blanc")) # test si le roi blanc est en échec
+                            #print("le roi noir est en echec :", roi_en_echec(plateau, "noir"))  # test si le roi noir est en échec
+                        case_clique = None
+
+        if event.type == pygame.KEYDOWN:
+            if case_promotion != None:
+                ligne, colonne = case_promotion
+                pion = plateau[ligne][colonne]
+                couleur_promotion = pion.split("_")[1]
+                piece_promotion = TOUCHE_promotion.get(event.key)
+                if piece_promotion is not None:
+                    plateau[ligne][colonne] = piece_promotion + "_" + couleur_promotion
+                    historique[-1]=(*historique[-1][:5], plateau[ligne][colonne])
+                    Tour, fin_de_partie, dernier_coup, decompte_50_coup = fin_de_tour(plateau, historique, Tour,decompte_50_coup)
+                    case_promotion = None
+
+
+    damier(screen)
+    dessiner_piece(plateau, screen, assets)
+
+    nombre_ligne = (len(notation) + 1) // 2
+    decalage = max(0, nombre_ligne - NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP)
+    if nombre_ligne > NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP:
+        decalage = nombre_ligne - NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP
+
+    pygame.draw.rect(screen, (0, 0, 0),
+                     (TAILLE_CELLUE * TAILLE_TABLEAU, 0, TAILLE_TABLEAU_NOTATION_COUP, TAILLE_CELLUE * TAILLE_TABLEAU))
+
+    for i, coup in enumerate(notation):
+        ligne = i // 2 - decalage + defilement
+        if ligne < 0 or ligne >= NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP:
+            continue
+        y = ligne * HAUTEUR_LIGNE
+        nombre_coup = str(i // 2 + 1) + "."
+        x_nombre_coup = TAILLE_CELLUE * TAILLE_TABLEAU + 15
+        if i % 2 == 0:
+            x = TAILLE_CELLUE * TAILLE_TABLEAU + 50
+            text_nb_coup = police.render(nombre_coup, True, (255, 255, 255))
+            screen.blit(text_nb_coup, (x_nombre_coup, y))
+        else:
+            x = TAILLE_CELLUE * TAILLE_TABLEAU + 130
+
+        text = police.render(coup, True, (255, 255, 255))
+        screen.blit(text, (x, y))
+        screen.blit(text, (x, y))
+    pygame.display.flip()
