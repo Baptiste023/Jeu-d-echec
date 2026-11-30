@@ -60,9 +60,6 @@ pygame.display.flip()
 
 def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
     fin_de_partie = None
-
-
-
     if Tour == "blanc":
         Tour = "noir"
     else:
@@ -141,6 +138,18 @@ while running:
                     running=False
                 else:
                     continue
+
+        continue
+
+    if ecran=="probleme":
+        screen.fill((0, 0, 0))
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    ecran = "menu"
+            if event.type == pygame.QUIT:
+                running = False
 
         continue
 
@@ -247,6 +256,8 @@ while running:
                             case_clique = None
 
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    ecran="menu"
                 if case_promotion != None:
                     ligne, colonne = case_promotion
                     pion = plateau[ligne][colonne]
