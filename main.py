@@ -37,7 +37,7 @@ CASE_ROOK = {(7, 4): "roi_blanc", (7, 0): "tour_blanc_gauche", (7, 7): "tour_bla
              (0, 4): "roi_noir", (0, 0): "tour_noir_gauche", (0, 7): "tour_noir_droite"}
 
 police=pygame.font.SysFont("Arial",20)
-police_menu=pygame.font.SysFont("Arial",50)
+police_menu=pygame.font.SysFont("Arial",45)
 
 Tour="blanc"
 defilement=0
@@ -110,18 +110,27 @@ while running:
         text_1 = "Commencer partie"
         text_2 = "Problemes"
         text_3 = "Quitter"
+        text_4= "Reprendre partie"
+        text_5= "Charger partie"
 
         surface_1 = police_menu.render(text_1, True, (255, 255, 255))
         surface_2 = police_menu.render(text_2, True, (255, 255, 255))
         surface_3 = police_menu.render(text_3, True, (255, 255, 255))
+        surface_4 = police_menu.render(text_4, True, (255, 255, 255))
+        surface_5 = police_menu.render(text_5, True, (255, 255, 255))
 
-        rect_1 = surface_1.get_rect(center=(screen.get_width() / 2, screen.get_height() / 4))
-        rect_2 = surface_2.get_rect(center=(screen.get_width() / 2, screen.get_height() * 2 / 4))
-        rect_3 = surface_3.get_rect(center=(screen.get_width() / 2, screen.get_height() * 3 / 4))
+        rect_1 = surface_1.get_rect(center=(screen.get_width() / 2, screen.get_height() / 5))
+        rect_2 = surface_2.get_rect(center=(screen.get_width() / 2, screen.get_height() * 3 / 6))
+        rect_3 = surface_3.get_rect(center=(screen.get_width() / 2, screen.get_height() * 5 / 6))
+        rect_4 = surface_4.get_rect(center=(screen.get_width() / 2, screen.get_height() * 2 / 6))
+        rect_5 = surface_5.get_rect(center=(screen.get_width() / 2, screen.get_height() * 4 / 6))
 
         screen.blit(surface_1, rect_1)
         screen.blit(surface_2, rect_2)
         screen.blit(surface_3, rect_3)
+        screen.blit(surface_4, rect_4)
+        screen.blit(surface_5, rect_5)
+
         pygame.display.flip()
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -136,10 +145,33 @@ while running:
                     ecran="probleme"
                 elif rect_3.collidepoint(event.pos):
                     running=False
+                elif rect_4.collidepoint(event.pos):
+                    ecran="reprise"
+                elif rect_5.collidepoint(event.pos):
+                    ecran="charger"
                 else:
                     continue
 
         continue
+
+    if ecran=="reprise":
+        screen.fill((125,125,125))
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    ecran = "menu"
+            if event.type == pygame.QUIT:
+                running = False
+    if ecran=="charger":
+        screen.fill((200,200,200))
+        pygame.display.flip()
+        for event in pygame.event.get():
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    ecran = "menu"
+            if event.type == pygame.QUIT:
+                running = False
 
     if ecran=="probleme":
         screen.fill((0, 0, 0))
