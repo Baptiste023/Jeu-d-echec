@@ -1,4 +1,5 @@
 import pygame
+import json
 from Plateau import damier,init_plateau, dessiner_piece,notation_coup
 from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP, MARGE
 from Assets import charger_assets
@@ -24,7 +25,7 @@ plateau=init_plateau()
 #print(notation_coup(("roi_blanc", (7, 4), None, (7, 2), "grand", None)))# test notation grand roque
 #print(notation_coup(("pion_blanc", (1, 4), None, (0, 4), None, "dame_blanc")))# test notation promation dame
 #print(notation_coup(("pion_blanc", (1, 4), "tour_noir", (0, 3), None, "dame_blanc")))# # test notation promation dame avec prise
-print(liste_materiel(init_plateau()))# test
+#print(liste_materiel(init_plateau()))# test la liste de matériel present au début
 
 
 TOUCHE_promotion={pygame.K_d:"dame",pygame.K_t:"tour",pygame.K_c:"cavalier",pygame.K_f:"fou"}
@@ -101,6 +102,26 @@ def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
 
     return Tour, fin_de_partie, dernier_coup, decompte_50_coup
 
+def nouvelle_partie():
+    global plateau, Tour, defilement, decompte_50_coup, historique, notation
+    global position, cible_en_passant, fin_de_partie, case_clique, case_promotion, deplace
+
+    plateau = init_plateau()
+    Tour = "blanc"
+    defilement = 0
+    decompte_50_coup = 0
+    historique = []
+    notation = []
+    position = {repetition(plateau, Tour): 1}
+    cible_en_passant = None
+    fin_de_partie = None
+    case_clique = None
+    case_promotion = None
+    deplace = {"roi_blanc": False, "roi_noir": False,
+               "tour_blanc_gauche": False, "tour_blanc_droite": False,
+               "tour_noir_gauche": False, "tour_noir_droite": False}
+
+def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)):
 
 
 while running:
@@ -140,13 +161,14 @@ while running:
                 print(x,y)
 
                 if rect_1.collidepoint(event.pos):
+                    nouvelle_partie()
                     ecran="partie"
                 elif rect_2.collidepoint(event.pos):
                     ecran="probleme"
                 elif rect_3.collidepoint(event.pos):
                     running=False
                 elif rect_4.collidepoint(event.pos):
-                    ecran="reprise"
+                    ecran="partie"
                 elif rect_5.collidepoint(event.pos):
                     ecran="charger"
                 else:
@@ -154,15 +176,7 @@ while running:
 
         continue
 
-    if ecran=="reprise":
-        screen.fill((125,125,125))
-        pygame.display.flip()
-        for event in pygame.event.get():
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    ecran = "menu"
-            if event.type == pygame.QUIT:
-                running = False
+
     if ecran=="charger":
         screen.fill((200,200,200))
         pygame.display.flip()
@@ -172,6 +186,7 @@ while running:
                     ecran = "menu"
             if event.type == pygame.QUIT:
                 running = False
+        continue
 
     if ecran=="probleme":
         screen.fill((0, 0, 0))
