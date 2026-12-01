@@ -121,9 +121,24 @@ def nouvelle_partie():
                "tour_blanc_gauche": False, "tour_blanc_droite": False,
                "tour_noir_gauche": False, "tour_noir_droite": False}
 
-def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)):
+def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position):
 
+    dico_sauvegarde_partie={}
 
+    dico_sauvegarde_partie["Tour"] = Tour
+    dico_sauvegarde_partie["plateau"] = plateau
+    dico_sauvegarde_partie["notation"] = notation
+    dico_sauvegarde_partie["regle_50_coup"] = decompte_50_coup
+
+    open("sauvegarde.json","w").write(json.dumps(dico_sauvegarde_partie))
+
+    return dico_sauvegarde_partie
+def charger_partie():
+
+    with open("sauvegarde.json","r") as f:
+        dico_chargement_partie = json.load(f)
+
+    return dico_chargement_partie
 while running:
 
     if ecran=="menu":
@@ -178,8 +193,7 @@ while running:
 
 
     if ecran=="charger":
-        screen.fill((200,200,200))
-        pygame.display.flip()
+
         for event in pygame.event.get():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_ESCAPE:
@@ -303,6 +317,16 @@ while running:
                             case_clique = None
 
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_s:
+                    sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
+                    print(sauvegarde)
+                if event.key == pygame.K_l:
+                    donnees = charger_partie()
+                    plateau = donnees["plateau"]
+                    Tour = donnees["Tour"]
+                    notation = donnees["notation"]
+                    decompte_50_coup = donnees["regle_50_coup"]
+                    case_clique = None
                 if event.key == pygame.K_ESCAPE:
                     ecran="menu"
                 if case_promotion != None:
