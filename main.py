@@ -129,6 +129,10 @@ def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50
     dico_sauvegarde_partie["plateau"] = plateau
     dico_sauvegarde_partie["notation"] = notation
     dico_sauvegarde_partie["regle_50_coup"] = decompte_50_coup
+    dico_sauvegarde_partie["deplace"] = deplace
+    dico_sauvegarde_partie["en_passant"] = cible_en_passant
+    dico_sauvegarde_partie["fin_de_partie"] = fin_de_partie
+    dico_sauvegarde_partie["historique"] = historique
 
     open("sauvegarde.json","w").write(json.dumps(dico_sauvegarde_partie))
 
@@ -318,15 +322,30 @@ while running:
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_s:
-                    sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
-                    print(sauvegarde)
+                    if case_promotion == None : 
+                        sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
+                        print(sauvegarde)
                 if event.key == pygame.K_l:
                     donnees = charger_partie()
                     plateau = donnees["plateau"]
                     Tour = donnees["Tour"]
                     notation = donnees["notation"]
                     decompte_50_coup = donnees["regle_50_coup"]
+                    deplace = donnees["deplace"]
+                    if donnees["en_passant"]!= None:
+                        cible_en_passant = tuple(donnees["en_passant"])
+                    else:
+                        cible_en_passant = None
+                    fin_de_partie = donnees["fin_de_partie"]
+                    position = {repetition(plateau,Tour):1}
+                    nouvel_historique = []
+                    for piece, depart, capture, arrivee, type_coup, promotion in donnees["historique"]:
+                        nouvel_historique.append((piece, tuple(depart), capture, tuple(arrivee), type_coup, promotion))
+                    historique = nouvel_historique
+
+                    case_promotion = None
                     case_clique = None
+                    defilement = 0
                 if event.key == pygame.K_ESCAPE:
                     ecran="menu"
                 if case_promotion != None:
