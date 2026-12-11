@@ -134,15 +134,48 @@ def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50
     dico_sauvegarde_partie["fin_de_partie"] = fin_de_partie
     dico_sauvegarde_partie["historique"] = historique
 
-    open("sauvegarde.json","w").write(json.dumps(dico_sauvegarde_partie))
+    open("sauvegard.json", "w").write(json.dumps(dico_sauvegarde_partie))
 
     return dico_sauvegarde_partie
-def charger_partie():
 
-    with open("sauvegarde.json","r") as f:
-        dico_chargement_partie = json.load(f)
+def charger_partie():
+    try:
+        with open("sauvegard.json", "r") as f:
+            dico_chargement_partie = json.load(f)
+    except FileNotFoundError:
+        return False
 
     return dico_chargement_partie
+
+def charger_et_appliquer_sauvegarde():
+
+    global plateau, Tour, defilement, decompte_50_coup, notation,deplace,cible_en_passant,fin_de_partie,position,historique,case_promotion,case_clique
+
+    donnees = charger_partie()
+    if donnees == False:
+        return False
+    plateau = donnees["plateau"]
+    Tour = donnees["Tour"]
+    notation = donnees["notation"]
+    decompte_50_coup = donnees["regle_50_coup"]
+    deplace = donnees["deplace"]
+    if donnees["en_passant"] != None:
+        cible_en_passant = tuple(donnees["en_passant"])
+    else:
+        cible_en_passant = None
+    fin_de_partie = donnees["fin_de_partie"]
+    position = {repetition(plateau, Tour): 1}
+    nouvel_historique = []
+    for piece, depart, capture, arrivee, type_coup, promotion in donnees["historique"]:
+        nouvel_historique.append((piece, tuple(depart), capture, tuple(arrivee), type_coup, promotion))
+    historique = nouvel_historique
+
+    case_promotion = None
+    case_clique = None
+    defilement = 0
+
+    return True
+
 while running:
 
     if ecran=="menu":
@@ -189,22 +222,13 @@ while running:
                 elif rect_4.collidepoint(event.pos):
                     ecran="partie"
                 elif rect_5.collidepoint(event.pos):
-                    ecran="charger"
+                    if charger_et_appliquer_sauvegarde():
+                        ecran="partie"
                 else:
                     continue
 
         continue
 
-
-    if ecran=="charger":
-
-        for event in pygame.event.get():
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    ecran = "menu"
-            if event.type == pygame.QUIT:
-                running = False
-        continue
 
     if ecran=="probleme":
         screen.fill((0, 0, 0))
@@ -326,26 +350,7 @@ while running:
                         sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
                         print(sauvegarde)
                 if event.key == pygame.K_l:
-                    donnees = charger_partie()
-                    plateau = donnees["plateau"]
-                    Tour = donnees["Tour"]
-                    notation = donnees["notation"]
-                    decompte_50_coup = donnees["regle_50_coup"]
-                    deplace = donnees["deplace"]
-                    if donnees["en_passant"]!= None:
-                        cible_en_passant = tuple(donnees["en_passant"])
-                    else:
-                        cible_en_passant = None
-                    fin_de_partie = donnees["fin_de_partie"]
-                    position = {repetition(plateau,Tour):1}
-                    nouvel_historique = []
-                    for piece, depart, capture, arrivee, type_coup, promotion in donnees["historique"]:
-                        nouvel_historique.append((piece, tuple(depart), capture, tuple(arrivee), type_coup, promotion))
-                    historique = nouvel_historique
-
-                    case_promotion = None
-                    case_clique = None
-                    defilement = 0
+                    charger_et_appliquer_sauvegarde()
                 if event.key == pygame.K_ESCAPE:
                     ecran="menu"
                 if case_promotion != None:
