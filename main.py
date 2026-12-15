@@ -385,6 +385,9 @@ while running:
 
 
         damier(screen)
+        if case_clique != None:
+            x,y=case_clique
+            pygame.draw.rect(screen,(125,125,125),(case_clique[1]*TAILLE_CELLUE,case_clique[0]*TAILLE_CELLUE,TAILLE_CELLUE,TAILLE_CELLUE))
         dessiner_piece(plateau, screen, assets)
         dessiner_coordonnees(screen, police_plateau)
 
@@ -428,6 +431,5 @@ while running:
 
             resultat = police.render(texte, True, (255, 255, 255))
             screen.blit(resultat, (x_fin, y_fin + HAUTEUR_LIGNE))
-
 
         pygame.display.flip()
