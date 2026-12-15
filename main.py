@@ -2,7 +2,7 @@ import copy
 
 import pygame
 import json
-from Plateau import damier,init_plateau, dessiner_piece,notation_coup,test_pat
+from Plateau import damier,init_plateau, dessiner_piece,notation_coup,test_pat, dessiner_coordonnees
 from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP, MARGE
 from Assets import charger_assets
 from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel, repetition
@@ -41,6 +41,7 @@ CASE_ROOK = {(7, 4): "roi_blanc", (7, 0): "tour_blanc_gauche", (7, 7): "tour_bla
 
 police=pygame.font.SysFont("Arial",20)
 police_menu=pygame.font.SysFont("Arial",45)
+police_plateau=pygame.font.SysFont("Arial",11)
 
 Tour="blanc"
 defilement=0
@@ -60,6 +61,7 @@ running = True
 
 damier(screen)
 dessiner_piece(plateau,screen,assets)
+
 pygame.display.flip()
 
 def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
@@ -384,6 +386,7 @@ while running:
 
         damier(screen)
         dessiner_piece(plateau, screen, assets)
+        dessiner_coordonnees(screen, police_plateau)
 
         nombre_ligne = (len(notation) + 1) // 2
         decalage = max(0, nombre_ligne - NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP)

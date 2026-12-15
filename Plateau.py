@@ -78,4 +78,19 @@ def notation_coup(coup):
         resultat+="="+piece_promu
     return resultat
 
+def dessiner_coordonnees(screen, police):
+    derniere = TAILLE_TABLEAU - 1
+    for i in range(TAILLE_TABLEAU):
+
+        couleur = (255, 255, 255) if (i + derniere) % 2 != 0 else (0, 0, 0)
+        lettre = police.render(dico_colonne[i], True, couleur)
+        x = (i + 1) * TAILLE_CELLUE - lettre.get_width() - 2
+        y = (derniere + 1) * TAILLE_CELLUE - lettre.get_height() - 2
+        screen.blit(lettre, (x, y))
+
+
+        couleur = (255, 255, 255) if i % 2 != 0 else (0, 0, 0)
+        chiffre = police.render(dico_ligne[i], True, couleur)
+        screen.blit(chiffre, (2, i * TAILLE_CELLUE + 2))
+
 
