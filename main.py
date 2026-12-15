@@ -107,7 +107,7 @@ def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
 
 def nouvelle_partie():
     global plateau, Tour, defilement, decompte_50_coup, historique, notation
-    global position, cible_en_passant, fin_de_partie, case_clique, case_promotion, deplace
+    global position, cible_en_passant, fin_de_partie, case_clique, case_promotion, deplace, etat
 
     plateau = init_plateau()
     Tour = "blanc"
@@ -123,6 +123,7 @@ def nouvelle_partie():
     deplace = {"roi_blanc": False, "roi_noir": False,
                "tour_blanc_gauche": False, "tour_blanc_droite": False,
                "tour_noir_gauche": False, "tour_noir_droite": False}
+    etat=[]
 
 def sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position):
 
@@ -152,7 +153,7 @@ def charger_partie():
 
 def charger_et_appliquer_sauvegarde():
 
-    global plateau, Tour, defilement, decompte_50_coup, notation,deplace,cible_en_passant,fin_de_partie,position,historique,case_promotion,case_clique
+    global plateau, Tour, defilement, decompte_50_coup, notation,deplace,cible_en_passant,fin_de_partie,position,historique,case_promotion,case_clique, etat
 
     donnees = charger_partie()
     if donnees == False:
@@ -176,6 +177,7 @@ def charger_et_appliquer_sauvegarde():
     case_promotion = None
     case_clique = None
     defilement = 0
+    etat=[]
 
     return True
 
@@ -366,7 +368,7 @@ while running:
                         historique.pop()
                         notation.pop()
                         fin_de_partie=None
-                       
+
                 if event.key == pygame.K_s:
                     if case_promotion == None : 
                         sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
