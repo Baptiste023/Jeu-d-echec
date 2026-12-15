@@ -2,7 +2,7 @@ import copy
 
 import pygame
 import json
-from Plateau import damier,init_plateau, dessiner_piece,notation_coup
+from Plateau import damier,init_plateau, dessiner_piece,notation_coup,test_pat
 from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP, MARGE
 from Assets import charger_assets
 from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel, repetition
@@ -75,24 +75,17 @@ def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
 
     #print("nb coup :",decompte_50_coup)
     if liste_materiel(plateau):
-        fin_de_partie=True
-        print("matériel insufissant")
-
-
+        fin_de_partie="Matériel insufissant"
 
     elif not a_un_coup_legal(plateau, Tour):
         if roi_en_echec(plateau, Tour):
-            # print("echec et mat")
-            fin_de_partie = True
+            fin_de_partie = "Echèc et mat"
         else:
-            print("pat")
-            fin_de_partie = True
+            fin_de_partie = "Pat"
     elif decompte_50_coup>=100:
-        fin_de_partie=True
-        print("règle des 50 coups")
+        fin_de_partie="Règle des 50 coups"
     elif position[cle_position]==3:
-        fin_de_partie = True
-        print("répétion de la même position 3 fois")
+        fin_de_partie = "Nulle par répétion"
     dernier_coup=notation_coup(historique[-1]) + suffixe_coup(plateau, Tour)
     notation.append(dernier_coup)
     conetnu_case_cliquer, case_clique, contenu_case_arriver, case_arriver, type_coup, promotion=historique[-1]
@@ -102,7 +95,7 @@ def fin_de_tour(plateau,historique,Tour,decompte_50_coup,position):
         decompte_50_coup=0
     else:
         decompte_50_coup+=1
-
+    print(fin_de_partie)
     return Tour, fin_de_partie, dernier_coup, decompte_50_coup
 
 def nouvelle_partie():
@@ -417,4 +410,21 @@ while running:
             text = police.render(coup, True, (255, 255, 255))
             screen.blit(text, (x, y))
             screen.blit(text, (x, y))
+        if fin_de_partie != None:
+            x_fin = TAILLE_CELLUE * TAILLE_TABLEAU + 10
+            y_fin = TAILLE_CELLUE * TAILLE_TABLEAU - 3 * HAUTEUR_LIGNE
+
+            text_fin_de_partie = police.render(fin_de_partie, True, (255, 255, 255))
+            screen.blit(text_fin_de_partie, (x_fin, y_fin))
+
+            if fin_de_partie == "Echèc et mat":
+                couleur_adverse = "noir" if Tour == "blanc" else "blanc"
+                texte = "Les " + couleur_adverse + " gagnent"
+            else:
+                texte = "Match nul"
+
+            resultat = police.render(texte, True, (255, 255, 255))
+            screen.blit(resultat, (x_fin, y_fin + HAUTEUR_LIGNE))
+
+
         pygame.display.flip()
