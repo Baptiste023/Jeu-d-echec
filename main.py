@@ -1,3 +1,5 @@
+import copy
+
 import pygame
 import json
 from Plateau import damier,init_plateau, dessiner_piece,notation_coup
@@ -43,6 +45,7 @@ police_menu=pygame.font.SysFont("Arial",45)
 Tour="blanc"
 defilement=0
 decompte_50_coup=0
+etat=[]
 historique=[]
 notation=[]
 position={}
@@ -293,6 +296,9 @@ while running:
 
                             if coup_normal or roque is not None or en_passant:
 
+                                etat.append((copy.deepcopy(plateau),Tour,copy.deepcopy(deplace),cible_en_passant,decompte_50_coup))
+                                print(len(etat))
+
                                 if case_clique in CASE_ROOK:
                                     deplace[CASE_ROOK[case_clique]] = True
                                 if case_arriver in CASE_ROOK:
@@ -345,6 +351,22 @@ while running:
                             case_clique = None
 
             if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_BACKSPACE:
+
+                    if etat and case_promotion==None:
+                        dernier_etat=etat.pop()
+                        cle = repetition(plateau, Tour)
+                        position[cle] -= 1
+                        plateau=dernier_etat[0]
+                        Tour=dernier_etat[1]
+                        deplace=dernier_etat[2]
+                        cible_en_passant=dernier_etat[3]
+                        decompte_50_coup=dernier_etat[4]
+                        case_clique=None
+                        historique.pop()
+                        notation.pop()
+                        fin_de_partie=None
+                       
                 if event.key == pygame.K_s:
                     if case_promotion == None : 
                         sauvegarde=sauvegarder_partie(plateau, Tour, historique, notation, deplace, decompte_50_coup, cible_en_passant, fin_de_partie, position)
