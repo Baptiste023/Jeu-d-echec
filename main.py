@@ -379,6 +379,8 @@ while running:
                     charger_et_appliquer_sauvegarde()
                 if event.key == pygame.K_ESCAPE:
                     ecran="menu"
+                if event.key == pygame.K_r:
+                    retourne=not retourne
                 if case_promotion != None:
                     ligne, colonne = case_promotion
                     pion = plateau[ligne][colonne]
