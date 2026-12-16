@@ -2,7 +2,7 @@ import copy
 
 import pygame
 import json
-from Plateau import damier,init_plateau, dessiner_piece,notation_coup,test_pat, dessiner_coordonnees
+from Plateau import damier,init_plateau, dessiner_piece,notation_coup,test_pat, dessiner_coordonnees,case_to_pixel,pixel_to_case
 from Constante import TAILLE_CELLUE, TAILLE_TABLEAU,TAILLE_TABLEAU_NOTATION_COUP,HAUTEUR_LIGNE,NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP, MARGE
 from Assets import charger_assets
 from Regles import regle_capture_et_case_vide, regle_promotion, REGLES, roi_en_echec, coup_roi_en_echec,a_un_coup_legal, regle_roque_complet, suffixe_coup,liste_materiel, repetition
@@ -28,7 +28,14 @@ plateau=init_plateau()
 #print(notation_coup(("pion_blanc", (1, 4), None, (0, 4), None, "dame_blanc")))# test notation promation dame
 #print(notation_coup(("pion_blanc", (1, 4), "tour_noir", (0, 3), None, "dame_blanc")))# # test notation promation dame avec prise
 #print(liste_materiel(init_plateau()))# test la liste de matériel present au début
-
+#print(case_to_pixel(0, 0, False))  # (0, 0)
+#print(case_to_pixel(7, 3, False))  # (150, 350)
+#print(case_to_pixel(0, 0, True))   # (350, 350)
+#print(case_to_pixel(7, 3, True))   # (200, 0)
+print(pixel_to_case(0, 0, False))
+print(pixel_to_case(160, 360, False))
+print(pixel_to_case(360, 360, True))
+print(pixel_to_case(210, 10, True))
 
 TOUCHE_promotion={pygame.K_d:"dame",pygame.K_t:"tour",pygame.K_c:"cavalier",pygame.K_f:"fou"}
 
@@ -52,6 +59,7 @@ notation=[]
 position={}
 position[repetition(plateau, Tour)] = 1
 ecran="menu"
+retourne=True
 cible_en_passant = None
 fin_de_partie = None
 conetnu_case_cliquer=None
@@ -60,7 +68,7 @@ case_promotion=None
 running = True
 
 damier(screen)
-dessiner_piece(plateau,screen,assets)
+dessiner_piece(plateau,screen,assets,retourne)
 
 pygame.display.flip()
 
@@ -257,8 +265,7 @@ while running:
                 x,y=event.pos
                 if x >= TAILLE_CELLUE * TAILLE_TABLEAU:
                     continue
-                collone=x//TAILLE_CELLUE
-                ligne=y//TAILLE_CELLUE
+                ligne, collone=pixel_to_case(x,y,retourne)
                 if case_promotion==None:
                     if fin_de_partie==None:
                         if case_clique==None:
@@ -386,10 +393,10 @@ while running:
 
         damier(screen)
         if case_clique != None:
-            x,y=case_clique
-            pygame.draw.rect(screen,(125,125,125),(case_clique[1]*TAILLE_CELLUE,case_clique[0]*TAILLE_CELLUE,TAILLE_CELLUE,TAILLE_CELLUE))
-        dessiner_piece(plateau, screen, assets)
-        dessiner_coordonnees(screen, police_plateau)
+            x,y=case_to_pixel(case_clique[0], case_clique[1], retourne)
+            pygame.draw.rect(screen,(125,125,125),(x,y,TAILLE_CELLUE,TAILLE_CELLUE))
+        dessiner_piece(plateau, screen, assets,retourne)
+        dessiner_coordonnees(screen, police_plateau,retourne)
 
         nombre_ligne = (len(notation) + 1) // 2
         decalage = max(0, nombre_ligne - NOMBRE_LIGNE_VISIBLE_PANNEAU_COUP)

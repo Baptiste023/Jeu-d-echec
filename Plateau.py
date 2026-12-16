@@ -40,12 +40,12 @@ def test_pat():
     plateau[2][1] = "roi_blanc"
     return plateau
 
-def dessiner_piece(plateau,screen,assets):
+def dessiner_piece(plateau,screen,assets,retourne):
 
     for ligne in range(TAILLE_TABLEAU):
         for collone in range(TAILLE_TABLEAU):
             if plateau[ligne][collone]!= None :
-                screen.blit(assets[plateau[ligne][collone]],(collone*TAILLE_CELLUE,ligne*TAILLE_CELLUE))
+                screen.blit(assets[plateau[ligne][collone]], case_to_pixel(ligne, collone, retourne))
 
 def notation_case(case):
     ligne, colonne = case
@@ -78,19 +78,37 @@ def notation_coup(coup):
         resultat+="="+piece_promu
     return resultat
 
-def dessiner_coordonnees(screen, police):
+def dessiner_coordonnees(screen, police,retourne):
     derniere = TAILLE_TABLEAU - 1
     for i in range(TAILLE_TABLEAU):
-
+        indice=i
+        if retourne:
+            indice=TAILLE_TABLEAU - 1 - i
         couleur = (255, 255, 255) if (i + derniere) % 2 != 0 else (0, 0, 0)
-        lettre = police.render(dico_colonne[i], True, couleur)
+        lettre = police.render(dico_colonne[indice], True, couleur)
         x = (i + 1) * TAILLE_CELLUE - lettre.get_width() - 2
         y = (derniere + 1) * TAILLE_CELLUE - lettre.get_height() - 2
         screen.blit(lettre, (x, y))
 
 
         couleur = (255, 255, 255) if i % 2 != 0 else (0, 0, 0)
-        chiffre = police.render(dico_ligne[i], True, couleur)
+        chiffre = police.render(dico_ligne[indice], True, couleur)
         screen.blit(chiffre, (2, i * TAILLE_CELLUE + 2))
+
+def pixel_to_case(x,y,retourne):
+    ligne = y // TAILLE_CELLUE
+    colonne = x // TAILLE_CELLUE
+    if retourne:
+        ligne = TAILLE_TABLEAU - 1 - ligne
+        colonne = TAILLE_TABLEAU - 1 - colonne
+    return ligne, colonne
+
+def case_to_pixel(ligne,colonne,retourne):
+    if retourne:
+        ligne = TAILLE_TABLEAU - 1 - ligne
+        colonne = TAILLE_TABLEAU - 1 - colonne
+    x = colonne * TAILLE_CELLUE
+    y = ligne * TAILLE_CELLUE
+    return x, y
 
 
